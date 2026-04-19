@@ -6,6 +6,8 @@ function App() {
   const [users, setUsers] = useState([]);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [message, setMessage] = useState(null);
+  const [messageType, setMessageType] = useState('');
 
   const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
@@ -19,7 +21,17 @@ function App() {
       setUsers(response.data);
     } catch (error) {
       console.error("Error fetching users:", error);
+      showMessage("Error fetching users. Please try again later.", "error");
     }
+  };
+
+  const showMessage = (msg, type) => {
+    setMessage(msg);
+    setMessageType(type);
+    setTimeout(() => {
+      setMessage(null);
+      setMessageType('');
+    }, 3000);
   };
 
   const addUser = async (e) => {
@@ -30,61 +42,73 @@ function App() {
       await axios.post(`${API_URL}/users`, { name, email });
       setName('');
       setEmail('');
+      showMessage("User added successfully!", "success");
       fetchUsers();
     } catch (error) {
       console.error("Error adding user:", error);
+      showMessage("Error adding user. Please try again later.", "error");
     }
   };
 
   const deleteUser = async (id) => {
     try {
       await axios.delete(`${API_URL}/users/${id}`);
+      showMessage("User deleted successfully!", "success");
       fetchUsers();
     } catch (error) {
       console.error("Error deleting user:", error);
+      showMessage("Error deleting user. Please try again later.", "error");
     }
   };
 
   return (
-    <div className="App" style={{ padding: '2rem' }}>
-      <h1>User Management</h1>
-      
-      <form onSubmit={addUser} style={{ marginBottom: '2rem' }}>
-        <div>
-          <input 
-            type="text" 
-            placeholder="Name" 
-            value={name} 
-            onChange={(e) => setName(e.target.value)} 
-            required 
-            style={{ marginRight: '1rem', padding: '0.5rem' }}
-          />
-          <input 
-            type="email" 
-            placeholder="Email" 
-            value={email} 
-            onChange={(e) => setEmail(e.target.value)} 
-            required 
-            style={{ marginRight: '1rem', padding: '0.5rem' }}
-          />
-          <button type="submit" style={{ padding: '0.5rem 1rem' }}>Add User</button>
-        </div>
-      </form>
+    <div className="App">
+      <div className="card">
+        <h1 className="title">User Management</h1>
 
-      <h2>Users List</h2>
-      <ul style={{ listStyleType: 'none', padding: 0 }}>
-        {users.map(user => (
-          <li key={user._id} style={{ marginBottom: '1rem', padding: '1rem', border: '1px solid #ccc', borderRadius: '4px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div>
-              <strong>{user.name}</strong> - {user.email}
-            </div>
-            <button onClick={() => deleteUser(user._id)} style={{ padding: '0.5rem 1rem', backgroundColor: 'red', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
-              Delete
-            </button>
-          </li>
-        ))}
-        {users.length === 0 && <p>No users found.</p>}
-      </ul>
+        {message && (
+          <div className={`message ${messageType}`}>
+            {message}
+          </div>
+        )}
+
+        <form onSubmit={addUser} className="form-container">
+          <div className="input-group">
+            <input
+              type="text"
+              placeholder="Name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              className="input-field"
+            />
+            <input
+              type="email"
+              placeholder="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="input-field"
+            />
+            <button type="submit" className="btn-primary">Add User</button>
+          </div>
+        </form>
+
+        <h2 className="subtitle">Users List</h2>
+        <ul className="user-list">
+          {users.map(user => (
+            <li key={user._id} className="user-item">
+              <div className="user-info">
+                <strong>{user.name}</strong> - {user.email}
+              </div>
+              <button onClick={() => deleteUser(user._id)} className="btn-danger">
+                Delete
+              </button>
+            </li>
+          ))}
+          {users.length === 0 && <p className="no-data">No Data</p>}
+        </ul>
+      </div>
     </div>
   );
 }
